@@ -21,7 +21,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        abi: [armeabi-v7a, arm64-v8a]
+        include:
+          # 32-bit ARM has no fp16 NEON intrinsics, so llama.cpp's llamafile/sgemm.cpp kernels
+          # cannot compile there ("use of undeclared identifier 'vld1q_f16'"). Turn them off.
+          - abi: armeabi-v7a
+            extra: "-DGGML_LLAMAFILE=OFF"
+          - abi: arm64-v8a
+            extra: ""
     env:
       LLAMA_REF: ${{ github.event.inputs.llama_ref || 'master' }}
     steps:
@@ -49,7 +55,8 @@ jobs:
             -DLLAMA_BUILD_TESTS=OFF \
             -DLLAMA_BUILD_EXAMPLES=OFF \
             -DLLAMA_BUILD_TOOLS=ON \
-            -DLLAMA_BUILD_SERVER=ON
+            -DLLAMA_BUILD_SERVER=ON \
+            ${{ matrix.extra }}
 
       - name: Build llama-server
         run: cmake --build build --config Release --target llama-server -j"$(nproc)"
