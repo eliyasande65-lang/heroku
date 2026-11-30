@@ -12,6 +12,9 @@ Developed by Elias Sande. Runs fully offline on 32-bit (armeabi-v7a) and 64-bit 
 If the engine job fails the APK still builds; the app then shows "engine missing" in chat.
 You can rebuild the engine from a different llama.cpp tag via *Run workflow -> llama_ref*.
 
+Note: the 32-bit engine is built with `-DGGML_LLAMAFILE=OFF` because llama.cpp's llamafile/sgemm.cpp
+kernels use fp16 NEON intrinsics that 32-bit ARM lacks (error: `use of undeclared identifier 'vld1q_f16'`).
+
 ## First launch
 The app checks your RAM, recommends a model (Turbo 135M / **Balanced 360M** / Smart 0.5B), asks you to
 confirm, downloads it once from Hugging Face, then chats offline.
